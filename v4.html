@@ -1,0 +1,2678 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>古文単語クイズ | 単語帳練習アプリ</title>
+  <script>
+    // =========================================================================
+    // 【古文単語データベース（HTML内埋め込み用）】
+    // ※同じ階層の vocab_database.json も自動で読み込まれます。
+    // ※HTML内と vocab_database.json で同じ id が重複した場合、ここのデータが優先されます。
+    // =========================================================================
+    const VOCAB_DATABASE = [
+        {
+    id: 31,
+    word: "ほい",
+    kanji: "本意",
+    partOfSpeech: "名",
+    meanings: ["本来の志。本来の目的。"],
+    examples: [
+      {
+        text: "われ法師になし給へ。年ごろの本意なり。",
+        translation: "私を法師にしてください。長年の[本来の志]である。",
+        blankTarget: "本来の志"
+      }
+    ]
+  },
+  {
+    id: 32,
+    word: "うつつ",
+    kanji: "現",
+    partOfSpeech: "名",
+    meanings: ["現実。", "正気。"],
+    examples: [
+      {
+        text: "夢かと思ひなさんとすればうつつなり。うつつかと思へばまた夢のごとし。",
+        translation: "夢かとかさねて思おうとすると[現実]である。[現実]かと思うとまた夢のようだ。",
+        blankTarget: "現実"
+      },
+      {
+        text: "うつつ人の乗りたるとなむ、さらに見えぬ。",
+        translation: "[正気]の人が乗っている（車だ）と、まったく見えない。",
+        blankTarget: "正気"
+      }
+    ]
+  },
+  {
+    id: 33,
+    word: "こころばへ",
+    kanji: "心延へ",
+    partOfSpeech: "名",
+    meanings: ["心遣い。心の動き。", "性質。気立て。", "趣。風情。"],
+    examples: [
+      {
+        text: "春・夏、なやみ暮らして、八月つごもりに、とかうものしつ。そのほどの（夫の）心ばへはしも、ねんごろなるやうなりけり。",
+        translation: "春・夏、苦しみ日々を過ごして、八月（の）月末に、ともかく出産した。そのころの（夫の）[心遣い]は、心がこもっているようであった。",
+        blankTarget: "心遣い"
+      },
+      {
+        text: "人のほど、心ばへなどは、物の言ひたるけはひにこそ、物越しにも知らるれ。",
+        translation: "人のほど、[性質]などは、ものを言っている（ときの）感じで、物を隔てているときでもおのずからわかるものだ。",
+        blankTarget: "性質"
+      },
+      {
+        text: "岩に生ひたる松の根ざしもこころばへあるさまなり。",
+        translation: "岩に生えている松の根も[趣]がある様子である。",
+        blankTarget: "趣"
+      }
+    ]
+  },
+  {
+    id: 34,
+    word: "ちぎり",
+    kanji: "契り",
+    partOfSpeech: "名",
+    meanings: ["固い約束。", "夫婦の縁。男女の間柄。", "前世からの約束事。宿縁。"],
+    examples: [
+      {
+        text: "ありしよりけに深き契りをのみ、浅き世をかけて聞こえ給ふ。",
+        translation: "以前よりいっそう深い[夫婦の縁]をばかり、来世をかけて申し上げなさる。",
+        blankTarget: "夫婦の縁"
+      },
+      {
+        text: "「契りは朽ちせぬもの」と申せば、後の世には必ず生まれ逢ひ侍らん。",
+        translation: "「[前世からの約束事]は消えてなくなることはないもの」と申しますので、来世ではかならず（また）お逢い申し上げよう。",
+        blankTarget: "前世からの約束事"
+      }
+    ]
+  },
+  {
+    id: 35,
+    word: "さえ",
+    kanji: "才",
+    partOfSpeech: "名",
+    meanings: ["学問。漢字の学問。", "（才覚・力量・働きぶりの）才能。"],
+    examples: [
+      {
+        text: "なほ才をもととしてこそ、大和魂の世に用ゐらるる方も強う侍らめ。",
+        translation: "やはり[学問]を基本としてこそ、実際的な才覚も世間に重んじられる力もゆるぎなくあるでしょう。",
+        blankTarget: "学問"
+      }
+    ]
+  },
+  {
+    id: 36,
+    word: "うへ",
+    kanji: "上",
+    partOfSpeech: "名",
+    meanings: ["天板。上盤。", "天皇・上皇の居場所。（平安宮の）殿上の間。", "御前。貴方。", "高貴な人の傍のそば。御前。"],
+    examples: [
+      {
+        text: "うへの御はししまし、聞くこともなり。",
+        translation: "[天皇]がいらっしゃって、お聞きになることもあった。",
+        blankTarget: "天皇"
+      },
+      {
+        text: "夜をはじめて、上の御局にやすらひ給ふほどに……",
+        translation: "夜をはじめて、（中宮の）上の御局にお休みになっているときに……",
+        blankTarget: ""
+      }
+    ]
+  },
+  {
+    id: 37,
+    word: "つとめて",
+    kanji: "",
+    partOfSpeech: "名",
+    meanings: ["早朝。", "翌朝。"],
+    examples: [
+      {
+        text: "六日のつとめて、大堰より、「嵐の山の桜を尋ねてかへる」とて、霞を出てかへり。",
+        translation: "六日の[早朝]、大堰から、「嵐山の桜を尋ねて帰ろう」と言って、（春霞を）漕いで出た。",
+        blankTarget: "早朝"
+      },
+      {
+        text: "つとめて、少し寝過ぐし給ひて、日さし出づるほどにぞ出で給ふ。",
+        translation: "[翌朝]、少し寝過ごしなさって、日のさし出ずるほどにお出になる。",
+        blankTarget: "翌朝"
+      }
+    ]
+  },
+  {
+    id: 38,
+    word: "わが",
+    kanji: "我",
+    partOfSpeech: "名・十代",
+    meanings: ["自分の。自分自身の。"],
+    examples: [
+      {
+        text: "旅の御寝なから、わが御枕くもりをりはすておほしましましたり。",
+        translation: "（くらもの調子は）旅のお仮寝のままで、[自分の]お枕をもうお忘れになって（ここは）いらっしゃった。",
+        blankTarget: "自分の"
+      }
+    ]
+  },
+  {
+    id: 39,
+    word: "え〜打消",
+    kanji: "",
+    partOfSpeech: "連",
+    meanings: ["〜できない。"],
+    examples: [
+      {
+        text: "声もいまだ届かぬほどにて、え見つけず。",
+        translation: "（夫の声は）まだまともに聞こえていない状態で、（妻の姿を）[見つけることができず]にいる。",
+        blankTarget: "見つけることができず"
+      }
+    ]
+  },
+  {
+    id: 40,
+    word: "な〜そ",
+    kanji: "",
+    partOfSpeech: "連・助",
+    meanings: ["〜してはけない。〜しないでくれ。"],
+    examples: [
+      {
+        text: "父大臣、殿に、「なにか射る。な射そ。な射そ」と制し給ひて、ことざめにけり。",
+        translation: "父の大臣が、（息子の）経家に、「どうして（矢を）射るのか。射てはいけない。射てはいけない」とお止めになって、興ざめしてしまった。",
+        blankTarget: "射てはいけない"
+      }
+    ]
+  }
+    ];
+  </script>
+  <style>
+    :root {
+      --bg-app: #f7fafc;
+      --bg-surface: #ffffff;
+      --bg-subtle: #edf2f7;
+      --bg-hover: #f1f5f9;
+      --bg-accent-soft: #ebf8ff;
+      --border-color: #e2e8f0;
+      --border-focus: #3182ce;
+      --text-primary: #1a202c;
+      --text-secondary: #4a5568;
+      --text-muted: #718096;
+      --primary: #2b6cb0;
+      --primary-hover: #2c5282;
+      --primary-text: #ffffff;
+      --badge-bg: #edf2f7;
+      --badge-text: #2d3748;
+      --badge-accent-bg: #ebf8ff;
+      --badge-accent-text: #2b6cb0;
+      --success-bg: #f0fff4;
+      --success-border: #38a169;
+      --success-text: #22543d;
+      --danger-bg: #fff5f5;
+      --danger-border: #e53e3e;
+      --danger-text: #742a2a;
+      --warning-bg: #fffff0;
+      --warning-border: #d69e2e;
+      --warning-text: #744210;
+      --kbd-bg: #edf2f7;
+      --kbd-border: #cbd5e0;
+      --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+      --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.07), 0 2px 4px -1px rgba(0, 0, 0, 0.04);
+      --shadow-lg: 0 10px 25px -5px rgba(0, 0, 0, 0.15);
+    }
+
+    [data-theme="dark"] {
+      --bg-app: #171923;
+      --bg-surface: #1a202c;
+      --bg-subtle: #2d3748;
+      --bg-hover: #2d3748;
+      --bg-accent-soft: rgba(66, 153, 225, 0.16);
+      --border-color: #2d3748;
+      --border-focus: #63b3ed;
+      --text-primary: #f7fafc;
+      --text-secondary: #cbd5e0;
+      --text-muted: #a0aec0;
+      --primary: #4299e1;
+      --primary-hover: #63b3ed;
+      --primary-text: #1a202c;
+      --badge-bg: #2d3748;
+      --badge-text: #e2e8f0;
+      --badge-accent-bg: rgba(66, 153, 225, 0.2);
+      --badge-accent-text: #90cdf4;
+      --success-bg: rgba(56, 161, 105, 0.18);
+      --success-border: #48bb78;
+      --success-text: #9ae6b4;
+      --danger-bg: rgba(229, 62, 62, 0.18);
+      --danger-border: #f56565;
+      --danger-text: #feb2b2;
+      --warning-bg: rgba(214, 158, 46, 0.18);
+      --warning-border: #ecc94b;
+      --warning-text: #faf089;
+      --kbd-bg: #2d3748;
+      --kbd-border: #4a5568;
+      --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.4);
+      --shadow-lg: 0 10px 25px -5px rgba(0, 0, 0, 0.6);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", Meiryo, sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: background-color 0.2s, color 0.2s;
+    }
+
+    /* Header */
+    header {
+      background-color: var(--bg-surface);
+      border-bottom: 1px solid var(--border-color);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .header-inner {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .brand-nav-btn {
+      background: none;
+      border: none;
+      color: var(--text-secondary);
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 5px 8px;
+      border-radius: 6px;
+      transition: background-color 0.15s, color 0.15s;
+    }
+
+    .brand-nav-btn:hover {
+      background-color: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    .brand-nav-btn.active {
+      color: var(--text-primary);
+      font-weight: 700;
+      background-color: var(--bg-subtle);
+    }
+
+    .brand-sep {
+      color: var(--text-muted);
+      font-size: 14px;
+      user-select: none;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 6px;
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-surface);
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .icon-btn:hover {
+      background-color: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    .icon-btn svg {
+      width: 15px;
+      height: 15px;
+    }
+
+    /* Main Container */
+    main {
+      max-width: 760px;
+      width: 100%;
+      margin: 24px auto;
+      padding: 0 16px 48px;
+      flex: 1;
+    }
+
+    .card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      box-shadow: var(--shadow-md);
+      padding: 24px;
+    }
+
+    @media (max-width: 520px) {
+      main {
+        margin: 14px auto;
+      }
+      .card {
+        padding: 18px 16px;
+      }
+      .brand-nav-btn {
+        font-size: 14px;
+        padding: 4px 6px;
+      }
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Badges & Kbd */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 10px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 700;
+      background-color: var(--badge-bg);
+      color: var(--badge-text);
+    }
+
+    .badge-accent {
+      background-color: var(--badge-accent-bg);
+      color: var(--badge-accent-text);
+    }
+
+    .badge-pos {
+      background-color: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-weight: 600;
+      font-size: 11px;
+    }
+
+    .badge-weak {
+      background-color: var(--danger-bg);
+      color: var(--danger-text);
+      border: 1px solid var(--danger-border);
+      font-weight: 700;
+      font-size: 11px;
+    }
+
+    kbd {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 22px;
+      height: 22px;
+      padding: 0 6px;
+      font-size: 11px;
+      font-weight: 700;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      background-color: var(--kbd-bg);
+      border: 1px solid var(--kbd-border);
+      border-bottom-width: 2px;
+      border-radius: 4px;
+      color: var(--text-secondary);
+      flex-shrink: 0;
+    }
+
+    /* Setup Screen */
+    .setup-title {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .setup-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 20px;
+    }
+
+    .registered-box {
+      background-color: var(--bg-accent-soft);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .registered-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .registered-ranges {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      padding: 3px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .registered-ranges:hover {
+      border-color: var(--primary);
+    }
+
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .form-hint {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 5px;
+    }
+
+    .text-input {
+      width: 100%;
+      padding: 10px 12px;
+      font-size: 15px;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .text-input:focus {
+      border-color: var(--border-focus);
+    }
+
+    .range-presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .chip-btn {
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 6px;
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-subtle);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .chip-btn:hover {
+      background-color: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    .segment-group {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+      gap: 8px;
+    }
+
+    .segment-btn {
+      padding: 9px 10px;
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-surface);
+      color: var(--text-secondary);
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s;
+    }
+
+    .segment-btn:hover {
+      background-color: var(--bg-hover);
+    }
+
+    .segment-btn.active {
+      background-color: var(--bg-accent-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    /* Preset Section */
+    .preset-section {
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .preset-heading {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 10px;
+    }
+
+    .preset-sublabel {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .preset-create-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .preset-name-input {
+      flex: 1;
+      padding: 9px 16px;
+      font-size: 14px;
+      border: 1.5px solid var(--border-color);
+      border-radius: 9999px;
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .preset-name-input:focus {
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 3px var(--bg-accent-soft);
+    }
+
+    .preset-save-btn {
+      padding: 9px 16px;
+      font-size: 13px;
+      font-weight: 700;
+      border-radius: 9999px;
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-subtle);
+      color: var(--text-primary);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+
+    .preset-save-btn:hover {
+      background-color: var(--bg-hover);
+      border-color: var(--border-focus);
+    }
+
+    .preset-list {
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      overflow: hidden;
+      background-color: var(--bg-surface);
+    }
+
+    .preset-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 16px;
+      gap: 12px;
+      transition: background-color 0.15s;
+    }
+
+    .preset-item:not(:last-child) {
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .preset-item:hover {
+      background-color: var(--bg-hover);
+    }
+
+    .preset-item-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .preset-item-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .preset-item-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .preset-item-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .preset-load-btn {
+      background: none;
+      border: none;
+      color: var(--text-primary);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 6px;
+      transition: background-color 0.15s, color 0.15s;
+    }
+
+    .preset-load-btn:hover {
+      background-color: var(--bg-accent-soft);
+      color: var(--primary);
+    }
+
+    .preset-delete-btn {
+      background: none;
+      border: none;
+      color: var(--text-secondary);
+      cursor: pointer;
+      padding: 5px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.15s, color 0.15s;
+    }
+
+    .preset-delete-btn:hover {
+      background-color: var(--danger-bg);
+      color: var(--danger-border);
+    }
+
+    .preset-delete-btn svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    .error-msg {
+      background-color: var(--danger-bg);
+      border: 1px solid var(--danger-border);
+      color: var(--danger-text);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-bottom: 16px;
+    }
+
+    /* Dictionary View */
+    .dict-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 14px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .dict-title-group {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+
+    .dict-title {
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .dict-count {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .dict-jump-select-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .dict-jump-select {
+      appearance: none;
+      -webkit-appearance: none;
+      padding: 6px 30px 6px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      font-family: inherit;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-subtle);
+      color: var(--text-primary);
+      cursor: pointer;
+      outline: none;
+      transition: border-color 0.15s, background-color 0.15s;
+    }
+
+    .dict-jump-select:hover,
+    .dict-jump-select:focus {
+      border-color: var(--border-focus);
+      background-color: var(--bg-hover);
+    }
+
+    .dict-jump-arrow {
+      position: absolute;
+      right: 10px;
+      width: 14px;
+      height: 14px;
+      color: var(--text-secondary);
+      pointer-events: none;
+    }
+
+    .dict-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .dict-entry {
+      padding: 20px 4px;
+      border-bottom: 1px solid var(--border-color);
+      scroll-margin-top: 72px;
+    }
+
+    .dict-entry:first-child {
+      padding-top: 6px;
+    }
+
+    .dict-entry:last-child {
+      border-bottom: none;
+      padding-bottom: 4px;
+    }
+
+    .dict-entry-meta {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .dict-headword-row {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .dict-word {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      color: var(--text-primary);
+      line-height: 1.3;
+    }
+
+    .dict-kanji {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .dict-meanings {
+      list-style: none;
+      margin-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .dict-meanings li {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .dict-meaning-idx {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 20px;
+      height: 20px;
+      border-radius: 5px;
+      background-color: var(--bg-accent-soft);
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .dict-examples {
+      background-color: var(--bg-subtle);
+      border-left: 3px solid var(--primary);
+      border-radius: 0 8px 8px 0;
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .dict-example-kobun {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 2px;
+    }
+
+    .dict-example-trans {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+    }
+
+    .dict-empty {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 11px 18px;
+      font-size: 15px;
+      font-weight: 700;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: var(--primary-text);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background-color: var(--bg-subtle);
+      color: var(--text-primary);
+      border-color: var(--border-color);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background-color: var(--bg-hover);
+    }
+
+    .btn-ghost {
+      background-color: transparent;
+      color: var(--text-secondary);
+      border-color: var(--border-color);
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      background-color: var(--bg-hover);
+    }
+
+    .btn-full {
+      width: 100%;
+    }
+
+    /* Quiz Screen */
+    .quiz-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .quiz-top-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .quiz-mode-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      background-color: var(--bg-subtle);
+      border-radius: 9999px;
+      overflow: hidden;
+      margin-bottom: 24px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background-color: var(--primary);
+      border-radius: 9999px;
+      transition: width 0.25s ease;
+    }
+
+    .question-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .question-label {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .word-display {
+      margin-bottom: 20px;
+    }
+
+    .word-main {
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      line-height: 1.3;
+    }
+
+    .word-sub {
+      font-size: 15px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .example-prompt-box {
+      margin-top: 12px;
+      padding: 14px 16px;
+      background-color: var(--bg-subtle);
+      border-radius: 8px;
+      border-left: 3px solid var(--primary);
+    }
+
+    .example-kobun {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .example-modern {
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+
+    .blank-slot {
+      display: inline-block;
+      padding: 0 8px;
+      margin: 0 2px;
+      border-bottom: 2px solid var(--primary);
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .choices-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .choice-btn {
+      width: 100%;
+      text-align: left;
+      padding: 13px 16px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-color);
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: all 0.12s;
+    }
+
+    .choice-btn:hover:not(:disabled) {
+      background-color: var(--bg-hover);
+      border-color: var(--border-focus);
+    }
+
+    .choice-btn:disabled {
+      cursor: default;
+    }
+
+    .choice-btn.correct {
+      background-color: var(--success-bg);
+      border-color: var(--success-border);
+      color: var(--success-text);
+      font-weight: 700;
+    }
+
+    .choice-btn.wrong {
+      background-color: var(--danger-bg);
+      border-color: var(--danger-border);
+      color: var(--danger-text);
+    }
+
+    .choice-text {
+      flex: 1;
+    }
+
+    /* Explanation Panel */
+    .explanation-box {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 20px;
+      font-size: 13.5px;
+    }
+
+    .explanation-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .explanation-word {
+      font-weight: 700;
+      font-size: 15px;
+    }
+
+    .meaning-list {
+      list-style: none;
+      margin-bottom: 10px;
+    }
+
+    .meaning-list li {
+      padding: 2px 0;
+      display: flex;
+      gap: 6px;
+    }
+
+    .meaning-num {
+      font-weight: 700;
+      color: var(--primary);
+      min-width: 18px;
+    }
+
+    .example-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      border-top: 1px dashed var(--border-color);
+      padding-top: 8px;
+    }
+
+    .example-item-text {
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .example-item-trans {
+      color: var(--text-secondary);
+      font-size: 13px;
+    }
+
+    .highlight-target {
+      color: var(--primary);
+      font-weight: 700;
+      text-decoration: underline;
+    }
+
+    /* Quiz Footer */
+    .quiz-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .quiz-actions .btn {
+      flex: 1;
+    }
+
+    .shortcut-bar {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-color);
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .shortcut-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    /* Result Screen */
+    .result-hero {
+      text-align: center;
+      padding: 12px 0 20px;
+      border-bottom: 1px solid var(--border-color);
+      margin-bottom: 20px;
+    }
+
+    .result-score {
+      font-size: 40px;
+      font-weight: 800;
+      color: var(--primary);
+      line-height: 1.2;
+    }
+
+    .result-rate {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .result-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 24px;
+      max-height: 420px;
+      overflow-y: auto;
+    }
+
+    .result-item {
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .result-item.is-correct {
+      border-left: 4px solid var(--success-border);
+    }
+
+    .result-item.is-wrong {
+      border-left: 4px solid var(--danger-border);
+    }
+
+    .result-word-title {
+      font-weight: 700;
+      font-size: 15px;
+    }
+
+    .result-word-meaning {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .result-btns {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* Modal / Settings Page */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(0, 0, 0, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 500;
+    }
+
+    .modal-box {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      box-shadow: var(--shadow-lg);
+      max-width: 680px;
+      width: 100%;
+      max-height: 88vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-title {
+      font-size: 17px;
+      font-weight: 700;
+      user-select: none;
+    }
+
+    .modal-title-trigger {
+      cursor: pointer;
+    }
+
+    .modal-body {
+      padding: 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .settings-section-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .settings-desc {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 10px;
+    }
+
+    .developer-sections {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      padding-top: 18px;
+      border-top: 1px dashed var(--border-color);
+    }
+
+    .prompt-box {
+      width: 100%;
+      height: 220px;
+      padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      line-height: 1.5;
+      background-color: var(--bg-subtle);
+      color: var(--text-primary);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      resize: vertical;
+    }
+
+    .copy-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .copy-feedback {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--success-border);
+    }
+
+    .info-callout {
+      background-color: var(--bg-subtle);
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .info-callout code {
+      background-color: var(--bg-surface);
+      padding: 1px 5px;
+      border-radius: 4px;
+      border: 1px solid var(--border-color);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <button type="button" class="brand-nav-btn active" id="btn-home">単語帳クイズ</button>
+        <span class="brand-sep">/</span>
+        <button type="button" class="brand-nav-btn" id="btn-dict">古文単語帳</button>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="icon-btn" id="btn-theme" aria-label="カラーモード切り替え" title="カラーモード切り替え">
+          <svg id="icon-moon" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M21.4,13.7C20.6,13.9,19.8,14,19,14c-5,0-9-4-9-9c0-0.8,0.1-1.6,0.3-2.4c0.1-0.3,0-0.7-0.3-1 c-0.3-0.3-0.6-0.4-1-0.3C4.3,2.7,1,7.1,1,12c0,6.1,4.9,11,11,11c4.9,0,9.3-3.3,10.6-8.1c0.1-0.3,0-0.7-0.3-1 C22.1,13.7,21.7,13.6,21.4,13.7z"></path>
+          </svg>
+          <svg id="icon-sun" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+        </button>
+        <button type="button" class="icon-btn" id="btn-settings" aria-label="設定" title="設定">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1. 問題範囲設定画面 -->
+    <section id="view-setup" class="card">
+      <h1 class="setup-title">出題設定</h1>
+      <p class="setup-desc">問題番号の範囲や出題形式を選択してクイズを開始します。</p>
+
+      <div class="registered-box">
+        <div>
+          <div class="registered-label">現在登録されている問題番号</div>
+          <div class="form-hint" id="registered-count">読み込み中...</div>
+        </div>
+        <button type="button" class="registered-ranges" id="registered-ranges-display" title="クリックで全範囲を入力">[]</button>
+      </div>
+
+      <div id="setup-error" class="error-msg hidden"></div>
+
+      <div class="form-group">
+        <label class="form-label" for="input-range">出題範囲（単語番号）</label>
+        <input type="text" id="input-range" class="text-input" placeholder="例: 1~20 または 1~20, 50~100" />
+        <div class="range-presets">
+          <button type="button" class="chip-btn" id="btn-range-all">全範囲を入力</button>
+          <button type="button" class="chip-btn" id="btn-range-weak">苦手単語のみ (<span id="weak-count">0</span>)</button>
+        </div>
+        <div class="form-hint">※指定範囲内に未登録の番号が含まれていても、存在する問題のみ自動で出題します。</div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">出題形式</label>
+        <div class="segment-group" id="mode-group">
+          <button type="button" class="segment-btn active" data-value="meaning">古文 → 現代語訳</button>
+          <button type="button" class="segment-btn" data-value="example">例文の訳出（空欄）</button>
+          <button type="button" class="segment-btn" data-value="mix">ミックス</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">問題数</label>
+        <div class="segment-group" id="count-group">
+          <button type="button" class="segment-btn" data-value="5">5問</button>
+          <button type="button" class="segment-btn active" data-value="10">10問</button>
+          <button type="button" class="segment-btn" data-value="20">20問</button>
+          <button type="button" class="segment-btn" data-value="all">範囲内の全問</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">出題順</label>
+        <div class="segment-group" id="order-group">
+          <button type="button" class="segment-btn active" data-value="random">ランダム</button>
+          <button type="button" class="segment-btn" data-value="asc">番号順</button>
+        </div>
+      </div>
+
+      <!-- プリセット機能 -->
+      <div class="form-group preset-section">
+        <h2 class="preset-heading">プリセット</h2>
+        <label class="preset-sublabel" for="input-preset-name">名前（省略できます）</label>
+        <div class="preset-create-row">
+          <input type="text" id="input-preset-name" class="preset-name-input" placeholder="プリセット1" />
+          <button type="button" id="btn-save-preset" class="preset-save-btn">いまの設定を保存</button>
+        </div>
+        <div id="preset-list" class="preset-list hidden"></div>
+      </div>
+
+      <button type="button" id="btn-start" class="btn btn-primary btn-full">クイズを開始</button>
+    </section>
+
+    <!-- 2. クイズ解答画面 -->
+    <section id="view-quiz" class="card hidden">
+      <div class="quiz-top">
+        <div class="quiz-top-left">
+          <span class="badge" id="quiz-progress-badge">1 / 10</span>
+          <span class="quiz-mode-label" id="quiz-mode-badge">古文 → 現代語訳</span>
+        </div>
+        <span class="badge badge-accent" id="quiz-score-badge">正解: 0</span>
+      </div>
+
+      <div class="progress-track">
+        <div class="progress-fill" id="quiz-progress-bar" style="width: 10%;"></div>
+      </div>
+
+      <div class="word-display">
+        <div class="question-meta">
+          <span class="question-label">Question</span>
+          <span class="badge badge-accent" id="q-id-badge">No.1</span>
+          <span class="badge badge-pos" id="q-pos-badge">動・ラ変</span>
+        </div>
+        <h2 class="word-main" id="q-word">あり</h2>
+        <div class="word-sub" id="q-kanji">有り・在り</div>
+
+        <div id="q-example-box" class="example-prompt-box hidden">
+          <div class="example-kobun" id="q-example-text"></div>
+          <div class="example-modern" id="q-example-trans"></div>
+        </div>
+      </div>
+
+      <div class="choices-list" id="choices-container"></div>
+
+      <div id="explanation-panel" class="explanation-box hidden">
+        <div class="explanation-header">
+          <span class="explanation-word" id="exp-title"></span>
+          <span class="badge badge-pos" id="exp-pos"></span>
+        </div>
+        <ul class="meaning-list" id="exp-meanings"></ul>
+        <div class="example-list" id="exp-examples"></div>
+      </div>
+
+      <div class="quiz-actions">
+        <button type="button" id="btn-dont-know" class="btn btn-ghost">わからない</button>
+        <button type="button" id="btn-next" class="btn btn-primary" disabled>次へ</button>
+      </div>
+
+      <div class="shortcut-bar">
+        <div class="shortcut-item"><kbd>Enter</kbd><span>進む</span></div>
+        <div class="shortcut-item"><kbd>1</kbd><span>〜</span><kbd>4</kbd><span>選択</span></div>
+      </div>
+    </section>
+
+    <!-- 3. 結果画面 -->
+    <section id="view-result" class="card hidden">
+      <div class="result-hero">
+        <div class="result-score" id="res-score">8 / 10</div>
+        <div class="result-rate" id="res-rate">正答率 80%</div>
+      </div>
+
+      <div class="result-list" id="res-list"></div>
+
+      <div class="result-btns">
+        <button type="button" id="btn-retry-wrong" class="btn btn-primary btn-full hidden">間違えた問題だけ復習する</button>
+        <button type="button" id="btn-retry-same" class="btn btn-secondary btn-full">同じ設定でもう一度</button>
+        <button type="button" id="btn-back-setup" class="btn btn-ghost btn-full">問題範囲設定に戻る</button>
+      </div>
+    </section>
+
+    <!-- 4. 古文単語帳（辞書モード）画面 -->
+    <section id="view-dict" class="card hidden">
+      <div class="dict-header">
+        <div class="dict-title-group">
+          <h1 class="dict-title">古文単語帳</h1>
+          <span class="dict-count" id="dict-total-count">全 0 語</span>
+        </div>
+        <div id="dict-jump-wrap" class="dict-jump-select-wrap hidden">
+          <select id="dict-jump-select" class="dict-jump-select" aria-label="単語番号へ移動"></select>
+          <svg class="dict-jump-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </div>
+      </div>
+
+      <div id="dict-list" class="dict-list"></div>
+    </section>
+  </main>
+
+  <!-- 設定モーダル（右上アイコンから開く） -->
+  <div id="settings-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2 class="modal-title" id="modal-title"><span id="settings-title-trigger" class="modal-title-trigger">設定</span></h2>
+        <button type="button" class="icon-btn" id="btn-close-modal" aria-label="閉じる">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div>
+          <div class="settings-section-title">3. 学習履歴・苦手単語の管理</div>
+          <p class="settings-desc">ブラウザに保存されている苦手単語リスト（現在 <strong id="modal-weak-count">0</strong> 語）を初期化します。</p>
+          <button type="button" id="btn-clear-weak" class="btn btn-ghost" style="padding: 7px 14px; font-size: 13px;">
+            苦手単語リストをリセット
+          </button>
+        </div>
+
+        <!-- デフォルト非表示（「設定」の文字タップで表示） -->
+        <div id="developer-settings-container" class="developer-sections hidden">
+          <div>
+            <div class="settings-section-title">1. AIデータベース生成用プロンプト</div>
+            <p class="settings-desc">
+              下のプロンプトをコピーし、古文単語帳のページの写真を添付してAIに送信してください。このアプリにそのまま貼り付けられる形式のコードブロックが出力されます。
+            </p>
+            <textarea id="ai-prompt-textarea" class="prompt-box" readonly></textarea>
+            <div class="copy-row">
+              <span id="copy-feedback" class="copy-feedback"></span>
+              <button type="button" id="btn-copy-prompt" class="btn btn-primary" style="padding: 8px 16px; font-size: 13px;">
+                プロンプトをコピー
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <div class="settings-section-title">2. データの追加方法</div>
+            <div class="info-callout">
+              生成されたデータ（<code>{ id: ..., },</code> の部分）をコピーし、同じ階層の <code>vocab_database.json</code> またはこのHTML内の <code>const VOCAB_DATABASE = [ ... ];</code> 内に貼り付けて保存してください。<br />
+              ※HTML内と <code>vocab_database.json</code> で同じ <code>id</code> が重複している場合、HTML内のデータが優先されます。
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // AIプロンプトテンプレート
+    // =========================================================================
+    const AI_GENERATION_PROMPT = `添付した古文単語帳の画像から、すべての見出し語・漢字・品詞（活用）・意味・例文・現代語訳を読み取り、以下のJavaScript配列要素の形式で出力してください。
+
+【出力ルール】
+1. 必ずJavaScriptのコードブロック（\`\`\`javascript ... \`\`\`）のみで出力し、余計な挨拶や説明文は省いてください。
+2. id は単語帳の各単語の上に振られている番号（数値）をそのまま入力してください。
+3. word は見出し語（ひらがな）、kanji は漢字表記（複数ある場合は「・」区切り、ない場合は空文字 ""）、partOfSpeech は品詞・活用（例: "動・ラ変", "形・シク"）を入力してください。
+4. meanings は意味の配列です。赤字や太字などの重要な訳語を簡潔な文の配列にしてください。
+5. examples は例文の配列です。
+   - text: 古文の例文（画像が不鮮明な箇所も文脈・古典文法から正確に補完してください）
+   - translation: 現代語訳。見出し語の訳に該当する箇所を必ず [ ] で囲んでください（例: "昔、男が[いた]。"）
+   - blankTarget: translation 内の [ ] で囲んだ中の文字列をそのまま抜き出してください（例: "いた"）
+
+【出力フォーマット例】
+  {
+    id: 1,
+    word: "あり",
+    kanji: "有り・在り",
+    partOfSpeech: "動・ラ変",
+    meanings: ["ある。いる。", "生きている。", "「〜とあり」の形で 言う。書いている。"],
+    examples: [
+      { text: "昔、男ありけり。", translation: "昔、男が[いた]。", blankTarget: "いた" },
+      { text: "世の中こそ、あるにつけてもあじきなきものなりけれ。", translation: "世の中は、[生きている]につけてもむなしいものであったのだ。", blankTarget: "生きている" }
+    ]
+  },`;
+
+    // =========================================================================
+    // 外部JSON（vocab_database.json）読み込み & データベース統合ロジック
+    // =========================================================================
+    const STORAGE_WEAK_KEY = "kobun_quiz_weak_ids_v1";
+    const STORAGE_THEME_KEY = "kobun_quiz_theme_v1";
+    const STORAGE_PRESETS_KEY = "kobun_quiz_presets_v1";
+
+    let externalVocabCache = [];
+
+    function parseFlexibleVocabText(rawText) {
+      const trimmed = (rawText || "").trim();
+      if (!trimmed) return [];
+
+      try {
+        const parsed = JSON.parse(trimmed);
+        if (Array.isArray(parsed)) return parsed;
+        if (parsed && typeof parsed === "object" && typeof parsed.id === "number") {
+          return [parsed];
+        }
+      } catch {}
+
+      try {
+        const wrapped = trimmed.startsWith("[") ? trimmed : `[${trimmed}]`;
+        const fn = new Function(`"use strict"; return (${wrapped});`);
+        const evaluated = fn();
+        if (Array.isArray(evaluated)) return evaluated;
+      } catch (err) {
+        console.warn("vocab_database.json の解析に失敗しました:", err);
+      }
+      return [];
+    }
+
+    async function loadExternalVocabJson() {
+      try {
+        const res = await fetch("./vocab_database.json", { cache: "no-store" });
+        if (!res.ok) return [];
+        const text = await res.text();
+        return parseFlexibleVocabText(text);
+      } catch {
+        return [];
+      }
+    }
+
+    // 外部JSONとHTML内VOCAB_DATABASEを統合（HTML内のデータを優先）
+    function getNormalizedWords(externalWords = externalVocabCache) {
+      const map = new Map();
+
+      if (Array.isArray(externalWords)) {
+        for (const item of externalWords) {
+          if (item && typeof item.id === "number" && !Number.isNaN(item.id)) {
+            map.set(item.id, item);
+          }
+        }
+      }
+
+      if (Array.isArray(VOCAB_DATABASE)) {
+        for (const item of VOCAB_DATABASE) {
+          if (item && typeof item.id === "number" && !Number.isNaN(item.id)) {
+            map.set(item.id, item);
+          }
+        }
+      }
+
+      return Array.from(map.values()).sort((a, b) => a.id - b.id);
+    }
+
+    function formatAvailableRanges(words) {
+      if (!words.length) return "[]";
+      const ids = words.map(w => w.id);
+      const ranges = [];
+      let start = ids[0];
+      let prev = ids[0];
+
+      for (let i = 1; i < ids.length; i++) {
+        if (ids[i] === prev + 1) {
+          prev = ids[i];
+        } else {
+          ranges.push(start === prev ? `${start}` : `${start}~${prev}`);
+          start = ids[i];
+          prev = ids[i];
+        }
+      }
+      ranges.push(start === prev ? `${start}` : `${start}~${prev}`);
+      return `[${ranges.join(", ")}]`;
+    }
+
+    function filterWordsByRange(rangeStr, allWords) {
+      const cleaned = (rangeStr || "").replace(/[\[\]【】]/g, "").trim();
+      if (!cleaned) return [...allWords];
+
+      const segments = cleaned.split(/[,、\s]+/).filter(Boolean);
+      const intervals = [];
+
+      for (const seg of segments) {
+        const normalized = seg.replace(/[〜～\-－―]/g, "~");
+        if (normalized.includes("~")) {
+          const parts = normalized.split("~");
+          const s = parseInt(parts[0], 10);
+          const e = parseInt(parts[1], 10);
+          if (!Number.isNaN(s) && !Number.isNaN(e)) {
+            intervals.push([Math.min(s, e), Math.max(s, e)]);
+          } else if (!Number.isNaN(s)) {
+            intervals.push([s, Infinity]);
+          } else if (!Number.isNaN(e)) {
+            intervals.push([0, e]);
+          }
+        } else {
+          const single = parseInt(normalized, 10);
+          if (!Number.isNaN(single)) {
+            intervals.push([single, single]);
+          }
+        }
+      }
+
+      if (intervals.length === 0) return null;
+
+      return allWords.filter(w =>
+        intervals.some(([min, max]) => w.id >= min && w.id <= max)
+      );
+    }
+
+    function getWeakIds() {
+      try {
+        const raw = localStorage.getItem(STORAGE_WEAK_KEY);
+        return raw ? new Set(JSON.parse(raw)) : new Set();
+      } catch {
+        return new Set();
+      }
+    }
+
+    function saveWeakIds(set) {
+      try {
+        localStorage.setItem(STORAGE_WEAK_KEY, JSON.stringify(Array.from(set)));
+      } catch {}
+      updateWeakBadges();
+    }
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    // State
+    let allWords = getNormalizedWords();
+    let selectedMode = "meaning";
+    let selectedCount = "10";
+    let selectedOrder = "random";
+    let onlyWeakMode = false;
+
+    let quizQuestions = [];
+    let currentIndex = 0;
+    let score = 0;
+    let answered = false;
+    let resultsLog = [];
+
+    // DOM Elements
+    const viewSetup = document.getElementById("view-setup");
+    const viewQuiz = document.getElementById("view-quiz");
+    const viewResult = document.getElementById("view-result");
+    const viewDict = document.getElementById("view-dict");
+
+    const btnHome = document.getElementById("btn-home");
+    const btnDict = document.getElementById("btn-dict");
+
+    const inputRange = document.getElementById("input-range");
+    const setupError = document.getElementById("setup-error");
+    const registeredDisplay = document.getElementById("registered-ranges-display");
+    const registeredCount = document.getElementById("registered-count");
+
+    function updateWeakBadges() {
+      const count = getWeakIds().size;
+      document.getElementById("weak-count").textContent = count;
+      document.getElementById("modal-weak-count").textContent = count;
+    }
+
+    function refreshSetupUI() {
+      allWords = getNormalizedWords(externalVocabCache);
+      const rangeText = formatAvailableRanges(allWords);
+      registeredDisplay.textContent = rangeText;
+      registeredCount.textContent = `計 ${allWords.length} 語登録済み`;
+      if (!inputRange.value) {
+        inputRange.value = rangeText.replace(/^\[|\]$/g, "");
+      }
+      updateWeakBadges();
+      renderPresets();
+      document.getElementById("ai-prompt-textarea").value = AI_GENERATION_PROMPT;
+    }
+
+    async function initSetup() {
+      refreshSetupUI();
+
+      const previousDefaultRange = formatAvailableRanges(allWords).replace(/^\[|\]$/g, "");
+      externalVocabCache = await loadExternalVocabJson();
+      const mergedWords = getNormalizedWords(externalVocabCache);
+
+      if (mergedWords.length !== allWords.length || externalVocabCache.length > 0) {
+        const shouldUpdateInput = !inputRange.value || inputRange.value === previousDefaultRange;
+        allWords = mergedWords;
+        const newRangeText = formatAvailableRanges(allWords);
+        registeredDisplay.textContent = newRangeText;
+        registeredCount.textContent = `計 ${allWords.length} 語登録済み`;
+        if (shouldUpdateInput) {
+          inputRange.value = newRangeText.replace(/^\[|\]$/g, "");
+        }
+        renderPresets();
+        if (!viewDict.classList.contains("hidden")) {
+          renderDictionary();
+        }
+      }
+    }
+
+    // Theme handling
+    function applyTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      const isDark = theme === "dark";
+      document.getElementById("icon-moon").classList.toggle("hidden", isDark);
+      document.getElementById("icon-sun").classList.toggle("hidden", !isDark);
+      try {
+        localStorage.setItem(STORAGE_THEME_KEY, theme);
+      } catch {}
+    }
+
+    const savedTheme = (() => {
+      try { return localStorage.getItem(STORAGE_THEME_KEY); } catch { return null; }
+    })();
+    if (savedTheme) applyTheme(savedTheme);
+
+    document.getElementById("btn-theme").addEventListener("click", () => {
+      const current = document.documentElement.getAttribute("data-theme");
+      applyTheme(current === "dark" ? "light" : "dark");
+    });
+
+    // =========================================================================
+    // 古文単語帳（辞書モード）レンダリングロジック
+    // =========================================================================
+    function formatTranslationHtml(rawTranslation) {
+      return (rawTranslation || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/\[([^\]]+)\]/g, '<span class="highlight-target">$1</span>');
+    }
+
+    const dictJumpSelect = document.getElementById("dict-jump-select");
+    dictJumpSelect.addEventListener("change", () => {
+      const targetId = dictJumpSelect.value;
+      if (!targetId) return;
+      const el = document.getElementById(`dict-word-${targetId}`);
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+      dictJumpSelect.value = "";
+    });
+
+    function renderDictionary() {
+      allWords = getNormalizedWords(externalVocabCache);
+      const weakIds = getWeakIds();
+      const listEl = document.getElementById("dict-list");
+      const jumpWrap = document.getElementById("dict-jump-wrap");
+      const totalCountEl = document.getElementById("dict-total-count");
+
+      totalCountEl.textContent = `全 ${allWords.length} 語`;
+      listEl.innerHTML = "";
+      dictJumpSelect.innerHTML = "";
+
+      if (allWords.length === 0) {
+        jumpWrap.classList.add("hidden");
+        listEl.innerHTML = `<div class="dict-empty">登録されている単語がありません。</div>`;
+        return;
+      }
+
+      // 10区切り（No.10, No.20, No.30...）のドロップダウン項目を生成
+      const minId = allWords[0].id;
+      const maxId = allWords[allWords.length - 1].id;
+      const firstTen = Math.max(10, Math.floor(minId / 10) * 10);
+      const lastTen = Math.floor(maxId / 10) * 10;
+      const jumpTargets = [];
+
+      for (let n = firstTen; n <= lastTen; n += 10) {
+        const targetWord = allWords.find(w => w.id >= n);
+        if (targetWord) {
+          jumpTargets.push({ label: `No.${n}`, targetId: targetWord.id });
+        }
+      }
+
+      if (jumpTargets.length > 0) {
+        jumpWrap.classList.remove("hidden");
+        const placeholderOpt = document.createElement("option");
+        placeholderOpt.value = "";
+        placeholderOpt.textContent = "番号へ移動...";
+        dictJumpSelect.appendChild(placeholderOpt);
+
+        jumpTargets.forEach(({ label, targetId }) => {
+          const opt = document.createElement("option");
+          opt.value = String(targetId);
+          opt.textContent = label;
+          dictJumpSelect.appendChild(opt);
+        });
+      } else {
+        jumpWrap.classList.add("hidden");
+      }
+
+      // 単語カード一覧を描画
+      allWords.forEach(w => {
+        const article = document.createElement("article");
+        article.className = "dict-entry";
+        article.id = `dict-word-${w.id}`;
+
+        // メタ情報（番号・品詞・苦手バッジ）
+        const meta = document.createElement("div");
+        meta.className = "dict-entry-meta";
+
+        const idBadge = document.createElement("span");
+        idBadge.className = "badge badge-accent";
+        idBadge.textContent = `No.${w.id}`;
+        meta.appendChild(idBadge);
+
+        if (w.partOfSpeech) {
+          const posBadge = document.createElement("span");
+          posBadge.className = "badge badge-pos";
+          posBadge.textContent = w.partOfSpeech;
+          meta.appendChild(posBadge);
+        }
+
+        if (weakIds.has(w.id)) {
+          const weakBadge = document.createElement("span");
+          weakBadge.className = "badge badge-weak";
+          weakBadge.textContent = "要復習";
+          meta.appendChild(weakBadge);
+        }
+
+        article.appendChild(meta);
+
+        // 見出し語・漢字
+        const headRow = document.createElement("div");
+        headRow.className = "dict-headword-row";
+
+        const wordEl = document.createElement("h2");
+        wordEl.className = "dict-word";
+        wordEl.textContent = w.word;
+        headRow.appendChild(wordEl);
+
+        if (w.kanji) {
+          const kanjiEl = document.createElement("span");
+          kanjiEl.className = "dict-kanji";
+          kanjiEl.textContent = `【${w.kanji}】`;
+          headRow.appendChild(kanjiEl);
+        }
+
+        article.appendChild(headRow);
+
+        // 意味リスト
+        if (Array.isArray(w.meanings) && w.meanings.length > 0) {
+          const ul = document.createElement("ul");
+          ul.className = "dict-meanings";
+          w.meanings.forEach((m, idx) => {
+            const li = document.createElement("li");
+            const numSpan = document.createElement("span");
+            numSpan.className = "dict-meaning-idx";
+            numSpan.textContent = `${idx + 1}`;
+            const textSpan = document.createElement("span");
+            textSpan.textContent = m;
+            li.appendChild(numSpan);
+            li.appendChild(textSpan);
+            ul.appendChild(li);
+          });
+          article.appendChild(ul);
+        }
+
+        // 例文・現代語訳
+        if (Array.isArray(w.examples) && w.examples.length > 0) {
+          const exContainer = document.createElement("div");
+          exContainer.className = "dict-examples";
+          w.examples.forEach(ex => {
+            const itemDiv = document.createElement("div");
+            const kobunDiv = document.createElement("div");
+            kobunDiv.className = "dict-example-kobun";
+            kobunDiv.textContent = ex.text || "";
+
+            const transDiv = document.createElement("div");
+            transDiv.className = "dict-example-trans";
+            transDiv.innerHTML = formatTranslationHtml(ex.translation);
+
+            itemDiv.appendChild(kobunDiv);
+            itemDiv.appendChild(transDiv);
+            exContainer.appendChild(itemDiv);
+          });
+          article.appendChild(exContainer);
+        }
+
+        listEl.appendChild(article);
+      });
+    }
+
+    // Segment buttons helper
+    function setSegmentValue(groupId, value) {
+      const group = document.getElementById(groupId);
+      group.querySelectorAll(".segment-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.value === value);
+      });
+    }
+
+    function bindSegmentGroup(groupId, onChange) {
+      const group = document.getElementById(groupId);
+      group.addEventListener("click", (e) => {
+        const btn = e.target.closest(".segment-btn");
+        if (!btn) return;
+        group.querySelectorAll(".segment-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        onChange(btn.dataset.value);
+      });
+    }
+
+    bindSegmentGroup("mode-group", val => { selectedMode = val; });
+    bindSegmentGroup("count-group", val => { selectedCount = val; });
+    bindSegmentGroup("order-group", val => { selectedOrder = val; });
+
+    // =========================================================================
+    // プリセット管理ロジック
+    // =========================================================================
+    const MODE_LABELS = {
+      meaning: "古文 → 現代語訳",
+      example: "例文の訳出",
+      mix: "ミックス"
+    };
+
+    const COUNT_LABELS = {
+      "5": "5問",
+      "10": "10問",
+      "20": "20問",
+      "all": "全問"
+    };
+
+    const ORDER_LABELS = {
+      random: "ランダム",
+      asc: "番号順"
+    };
+
+    function getPresets() {
+      try {
+        const raw = localStorage.getItem(STORAGE_PRESETS_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function savePresets(list) {
+      try {
+        localStorage.setItem(STORAGE_PRESETS_KEY, JSON.stringify(list));
+      } catch {}
+    }
+
+    function getNextDefaultPresetName(presets) {
+      let maxNum = 0;
+      for (const p of presets) {
+        const m = String(p.name || "").match(/^プリセット(\d+)$/);
+        if (m) {
+          const n = parseInt(m[1], 10);
+          if (n > maxNum) maxNum = n;
+        }
+      }
+      return `プリセット${maxNum + 1}`;
+    }
+
+    function renderPresets() {
+      const presets = getPresets();
+      const inputName = document.getElementById("input-preset-name");
+      const listEl = document.getElementById("preset-list");
+
+      inputName.placeholder = getNextDefaultPresetName(presets);
+
+      if (presets.length === 0) {
+        listEl.classList.add("hidden");
+        listEl.innerHTML = "";
+        return;
+      }
+
+      listEl.classList.remove("hidden");
+      listEl.innerHTML = "";
+
+      presets.forEach(preset => {
+        const item = document.createElement("div");
+        item.className = "preset-item";
+
+        const info = document.createElement("div");
+        info.className = "preset-item-info";
+
+        const nameEl = document.createElement("div");
+        nameEl.className = "preset-item-name";
+        nameEl.textContent = preset.name;
+
+        const metaEl = document.createElement("div");
+        metaEl.className = "preset-item-meta";
+        const rangeLabel = preset.onlyWeakMode
+          ? "苦手単語のみ"
+          : (preset.range ? `範囲: ${preset.range}` : "全範囲");
+        metaEl.textContent = `${rangeLabel} / ${MODE_LABELS[preset.mode] || preset.mode} / ${COUNT_LABELS[preset.count] || preset.count} / ${ORDER_LABELS[preset.order] || preset.order}`;
+
+        info.appendChild(nameEl);
+        info.appendChild(metaEl);
+
+        const actions = document.createElement("div");
+        actions.className = "preset-item-actions";
+
+        const loadBtn = document.createElement("button");
+        loadBtn.type = "button";
+        loadBtn.className = "preset-load-btn";
+        loadBtn.textContent = "読み込む";
+        loadBtn.addEventListener("click", () => {
+          applyPreset(preset);
+        });
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "preset-delete-btn";
+        delBtn.setAttribute("aria-label", `${preset.name}を削除`);
+        delBtn.title = "削除";
+        delBtn.innerHTML = `
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="3 6 5 6 21 6"></polyline>
+            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+            <line x1="10" y1="11" x2="10" y2="17"></line>
+            <line x1="14" y1="11" x2="14" y2="17"></line>
+          </svg>
+        `;
+        delBtn.addEventListener("click", () => {
+          deletePreset(preset.id);
+        });
+
+        actions.appendChild(loadBtn);
+        actions.appendChild(delBtn);
+
+        item.appendChild(info);
+        item.appendChild(actions);
+        listEl.appendChild(item);
+      });
+    }
+
+    function saveCurrentAsPreset() {
+      const presets = getPresets();
+      const inputName = document.getElementById("input-preset-name");
+      const rawName = inputName.value.trim();
+      const name = rawName || getNextDefaultPresetName(presets);
+
+      const newPreset = {
+        id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+        name,
+        range: inputRange.value.trim(),
+        onlyWeakMode,
+        mode: selectedMode,
+        count: selectedCount,
+        order: selectedOrder
+      };
+
+      presets.unshift(newPreset);
+      savePresets(presets);
+      inputName.value = "";
+      renderPresets();
+    }
+
+    function applyPreset(preset) {
+      setupError.classList.add("hidden");
+      onlyWeakMode = Boolean(preset.onlyWeakMode);
+
+      if (onlyWeakMode) {
+        const weak = getWeakIds();
+        const weakWords = allWords.filter(w => weak.has(w.id));
+        inputRange.value = weakWords.length > 0
+          ? formatAvailableRanges(weakWords).replace(/^\[|\]$/g, "")
+          : (preset.range || "");
+      } else {
+        inputRange.value = preset.range || "";
+      }
+
+      if (preset.mode) {
+        selectedMode = preset.mode;
+        setSegmentValue("mode-group", selectedMode);
+      }
+      if (preset.count) {
+        selectedCount = preset.count;
+        setSegmentValue("count-group", selectedCount);
+      }
+      if (preset.order) {
+        selectedOrder = preset.order;
+        setSegmentValue("order-group", selectedOrder);
+      }
+    }
+
+    function deletePreset(presetId) {
+      const presets = getPresets().filter(p => p.id !== presetId);
+      savePresets(presets);
+      renderPresets();
+    }
+
+    document.getElementById("btn-save-preset").addEventListener("click", saveCurrentAsPreset);
+    document.getElementById("input-preset-name").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        saveCurrentAsPreset();
+      }
+    });
+
+    // Range presets
+    function fillAllRange() {
+      onlyWeakMode = false;
+      const rangeText = formatAvailableRanges(allWords).replace(/^\[|\]$/g, "");
+      inputRange.value = rangeText;
+      setupError.classList.add("hidden");
+    }
+
+    registeredDisplay.addEventListener("click", fillAllRange);
+    document.getElementById("btn-range-all").addEventListener("click", fillAllRange);
+
+    document.getElementById("btn-range-weak").addEventListener("click", () => {
+      const weak = getWeakIds();
+      if (weak.size === 0) {
+        setupError.textContent = "現在登録されている苦手単語はありません。";
+        setupError.classList.remove("hidden");
+        return;
+      }
+      onlyWeakMode = true;
+      const weakWords = allWords.filter(w => weak.has(w.id));
+      inputRange.value = formatAvailableRanges(weakWords).replace(/^\[|\]$/g, "");
+      setupError.classList.add("hidden");
+    });
+
+    inputRange.addEventListener("input", () => {
+      onlyWeakMode = false;
+    });
+
+    // Build Quiz Questions
+    function buildQuestion(wordObj, mode) {
+      const actualMode = mode === "mix"
+        ? (Math.random() < 0.5 ? "meaning" : "example")
+        : mode;
+
+      const validExamples = (wordObj.examples || []).filter(ex => ex && ex.blankTarget && ex.translation);
+      if (actualMode === "example" && validExamples.length > 0) {
+        const ex = validExamples[Math.floor(Math.random() * validExamples.length)];
+        const correctAnswer = ex.blankTarget;
+
+        const distractorPool = [];
+        for (const other of allWords) {
+          if (other.id === wordObj.id) continue;
+          if (other.examples) {
+            for (const oex of other.examples) {
+              if (oex.blankTarget && oex.blankTarget !== correctAnswer) {
+                distractorPool.push(oex.blankTarget);
+              }
+            }
+          }
+          if (other.meanings && other.meanings.length > 0) {
+            const shortM = other.meanings[0].split("。")[0];
+            if (shortM && shortM !== correctAnswer) distractorPool.push(shortM);
+          }
+        }
+        const uniqueDistractors = shuffle(Array.from(new Set(distractorPool))).slice(0, 3);
+        while (uniqueDistractors.length < 3) {
+          uniqueDistractors.push(`（ダミー選択肢 ${uniqueDistractors.length + 1}）`);
+        }
+
+        const choices = shuffle([
+          { text: correctAnswer, isCorrect: true },
+          ...uniqueDistractors.map(t => ({ text: t, isCorrect: false }))
+        ]);
+
+        return {
+          wordObj,
+          type: "example",
+          example: ex,
+          choices
+        };
+      }
+
+      const correctAnswer = (wordObj.meanings && wordObj.meanings.length > 0)
+        ? wordObj.meanings.slice(0, 2).join(" / ")
+        : "（意味データなし）";
+
+      const distractorPool = [];
+      for (const other of allWords) {
+        if (other.id === wordObj.id) continue;
+        if (other.meanings && other.meanings.length > 0) {
+          const text = other.meanings.slice(0, 2).join(" / ");
+          if (text !== correctAnswer) distractorPool.push(text);
+        }
+      }
+
+      const uniqueDistractors = shuffle(Array.from(new Set(distractorPool))).slice(0, 3);
+      while (uniqueDistractors.length < 3) {
+        uniqueDistractors.push(`（他の単語の意味 ${uniqueDistractors.length + 1}）`);
+      }
+
+      const choices = shuffle([
+        { text: correctAnswer, isCorrect: true },
+        ...uniqueDistractors.map(t => ({ text: t, isCorrect: false }))
+      ]);
+
+      return {
+        wordObj,
+        type: "meaning",
+        choices
+      };
+    }
+
+    function startQuiz(customWordList = null) {
+      setupError.classList.add("hidden");
+      let pool = customWordList;
+
+      if (!pool) {
+        pool = filterWordsByRange(inputRange.value, allWords);
+        if (pool === null) {
+          setupError.textContent = "範囲の形式が正しくありません。「1~20」や「1~20, 50~100」のように入力してください。";
+          setupError.classList.remove("hidden");
+          return;
+        }
+        if (onlyWeakMode) {
+          const weak = getWeakIds();
+          pool = pool.filter(w => weak.has(w.id));
+        }
+      }
+
+      if (pool.length === 0) {
+        setupError.textContent = "指定された範囲に該当する登録単語が見つかりませんでした。";
+        setupError.classList.remove("hidden");
+        return;
+      }
+
+      let ordered = selectedOrder === "random" ? shuffle(pool) : [...pool].sort((a, b) => a.id - b.id);
+      if (!customWordList && selectedCount !== "all") {
+        const limit = parseInt(selectedCount, 10);
+        if (!Number.isNaN(limit)) {
+          ordered = ordered.slice(0, limit);
+        }
+      }
+
+      quizQuestions = ordered.map(w => buildQuestion(w, selectedMode));
+      currentIndex = 0;
+      score = 0;
+      resultsLog = [];
+
+      showView("quiz");
+      renderQuestion();
+    }
+
+    function showView(name) {
+      viewSetup.classList.toggle("hidden", name !== "setup");
+      viewQuiz.classList.toggle("hidden", name !== "quiz");
+      viewResult.classList.toggle("hidden", name !== "result");
+      viewDict.classList.toggle("hidden", name !== "dict");
+
+      btnHome.classList.toggle("active", name !== "dict");
+      btnDict.classList.toggle("active", name === "dict");
+    }
+
+    function renderQuestion() {
+      answered = false;
+      const q = quizQuestions[currentIndex];
+      const w = q.wordObj;
+      const total = quizQuestions.length;
+
+      document.getElementById("quiz-progress-badge").textContent = `${currentIndex + 1} / ${total}`;
+      document.getElementById("quiz-mode-badge").textContent = q.type === "example" ? "例文の訳出" : "古文 → 現代語訳";
+      document.getElementById("quiz-score-badge").textContent = `正解: ${score}`;
+      document.getElementById("quiz-progress-bar").style.width = `${((currentIndex + 1) / total) * 100}%`;
+
+      document.getElementById("q-id-badge").textContent = `No.${w.id}`;
+      document.getElementById("q-pos-badge").textContent = w.partOfSpeech || "";
+      document.getElementById("q-word").textContent = w.word;
+      document.getElementById("q-kanji").textContent = w.kanji ? `【${w.kanji}】` : "";
+
+      const exampleBox = document.getElementById("q-example-box");
+      if (q.type === "example" && q.example) {
+        exampleBox.classList.remove("hidden");
+        document.getElementById("q-example-text").textContent = q.example.text;
+        const escaped = q.example.translation
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/\[([^\]]+)\]/g, '<span class="blank-slot">（   ）</span>');
+        document.getElementById("q-example-trans").innerHTML = escaped;
+      } else {
+        exampleBox.classList.add("hidden");
+      }
+
+      const container = document.getElementById("choices-container");
+      container.innerHTML = "";
+      q.choices.forEach((choice, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "choice-btn";
+        btn.dataset.index = idx;
+        btn.innerHTML = `<kbd>${idx + 1}</kbd><span class="choice-text"></span>`;
+        btn.querySelector(".choice-text").textContent = choice.text;
+        btn.addEventListener("click", () => handleAnswer(idx));
+        container.appendChild(btn);
+      });
+
+      document.getElementById("explanation-panel").classList.add("hidden");
+      document.getElementById("btn-dont-know").disabled = false;
+      const nextBtn = document.getElementById("btn-next");
+      nextBtn.disabled = true;
+      nextBtn.textContent = currentIndex === total - 1 ? "結果を見る" : "次へ";
+    }
+
+    function handleAnswer(selectedIndex) {
+      if (answered) return;
+      answered = true;
+
+      const q = quizQuestions[currentIndex];
+      const w = q.wordObj;
+      const isCorrect = selectedIndex !== -1 && q.choices[selectedIndex]?.isCorrect === true;
+
+      const weak = getWeakIds();
+      if (isCorrect) {
+        score++;
+        weak.delete(w.id);
+      } else {
+        weak.add(w.id);
+      }
+      saveWeakIds(weak);
+
+      resultsLog.push({ wordObj: w, isCorrect });
+      document.getElementById("quiz-score-badge").textContent = `正解: ${score}`;
+
+      const buttons = document.querySelectorAll("#choices-container .choice-btn");
+      buttons.forEach((btn, idx) => {
+        btn.disabled = true;
+        if (q.choices[idx].isCorrect) {
+          btn.classList.add("correct");
+        } else if (idx === selectedIndex) {
+          btn.classList.add("wrong");
+        }
+      });
+
+      renderExplanation(w);
+
+      document.getElementById("btn-dont-know").disabled = true;
+      document.getElementById("btn-next").disabled = false;
+    }
+
+    function renderExplanation(w) {
+      const panel = document.getElementById("explanation-panel");
+      document.getElementById("exp-title").textContent = `No.${w.id} ${w.word}${w.kanji ? `（${w.kanji}）` : ""}`;
+      document.getElementById("exp-pos").textContent = w.partOfSpeech || "";
+
+      const mList = document.getElementById("exp-meanings");
+      mList.innerHTML = "";
+      (w.meanings || []).forEach((m, i) => {
+        const li = document.createElement("li");
+        li.innerHTML = `<span class="meaning-num">${i + 1}.</span><span></span>`;
+        li.querySelector("span:last-child").textContent = m;
+        mList.appendChild(li);
+      });
+
+      const eList = document.getElementById("exp-examples");
+      eList.innerHTML = "";
+      if (w.examples && w.examples.length > 0) {
+        eList.classList.remove("hidden");
+        w.examples.forEach(ex => {
+          const div = document.createElement("div");
+          const transHtml = formatTranslationHtml(ex.translation);
+          div.innerHTML = `<div class="example-item-text"></div><div class="example-item-trans">${transHtml}</div>`;
+          div.querySelector(".example-item-text").textContent = ex.text;
+          eList.appendChild(div);
+        });
+      } else {
+        eList.classList.add("hidden");
+      }
+
+      panel.classList.remove("hidden");
+    }
+
+    function goNext() {
+      if (!answered) return;
+      if (currentIndex < quizQuestions.length - 1) {
+        currentIndex++;
+        renderQuestion();
+      } else {
+        renderResult();
+      }
+    }
+
+    function renderResult() {
+      showView("result");
+      const total = quizQuestions.length;
+      const pct = Math.round((score / total) * 100);
+      document.getElementById("res-score").textContent = `${score} / ${total}`;
+      document.getElementById("res-rate").textContent = `正答率 ${pct}%`;
+
+      const list = document.getElementById("res-list");
+      list.innerHTML = "";
+      const wrongWords = [];
+
+      resultsLog.forEach(item => {
+        if (!item.isCorrect) wrongWords.push(item.wordObj);
+        const div = document.createElement("div");
+        div.className = `result-item ${item.isCorrect ? "is-correct" : "is-wrong"}`;
+        div.innerHTML = `
+          <div>
+            <div class="result-word-title">No.${item.wordObj.id} ${item.wordObj.word} ${item.wordObj.kanji ? `（${item.wordObj.kanji}）` : ""}</div>
+            <div class="result-word-meaning">${(item.wordObj.meanings || []).join(" / ")}</div>
+          </div>
+          <span class="badge">${item.isCorrect ? "正解" : "要復習"}</span>
+        `;
+        list.appendChild(div);
+      });
+
+      const retryWrongBtn = document.getElementById("btn-retry-wrong");
+      if (wrongWords.length > 0) {
+        retryWrongBtn.classList.remove("hidden");
+        retryWrongBtn.textContent = `間違えた問題だけ復習する（${wrongWords.length}問）`;
+        retryWrongBtn.onclick = () => startQuiz(wrongWords);
+      } else {
+        retryWrongBtn.classList.add("hidden");
+      }
+    }
+
+    // Event Listeners
+    document.getElementById("btn-start").addEventListener("click", () => startQuiz());
+    document.getElementById("btn-dont-know").addEventListener("click", () => handleAnswer(-1));
+    document.getElementById("btn-next").addEventListener("click", goNext);
+    document.getElementById("btn-retry-same").addEventListener("click", () => startQuiz());
+    document.getElementById("btn-back-setup").addEventListener("click", () => {
+      refreshSetupUI();
+      showView("setup");
+    });
+
+    btnHome.addEventListener("click", () => {
+      refreshSetupUI();
+      showView("setup");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    btnDict.addEventListener("click", () => {
+      renderDictionary();
+      showView("dict");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    // Keyboard shortcuts (1-4 & Enter)
+    document.addEventListener("keydown", (e) => {
+      if (!document.getElementById("settings-modal").classList.contains("hidden")) {
+        if (e.key === "Escape") closeSettingsModal();
+        return;
+      }
+      if (viewQuiz.classList.contains("hidden")) return;
+
+      if (["1", "2", "3", "4"].includes(e.key) && !answered) {
+        e.preventDefault();
+        handleAnswer(parseInt(e.key, 10) - 1);
+      } else if (e.key === "Enter" && answered) {
+        e.preventDefault();
+        goNext();
+      }
+    });
+
+    // Settings Modal
+    const settingsModal = document.getElementById("settings-modal");
+    const developerContainer = document.getElementById("developer-settings-container");
+    const copyFeedback = document.getElementById("copy-feedback");
+
+    function openSettingsModal() {
+      copyFeedback.textContent = "";
+      developerContainer.classList.add("hidden");
+      updateWeakBadges();
+      settingsModal.classList.remove("hidden");
+    }
+
+    function closeSettingsModal() {
+      settingsModal.classList.add("hidden");
+      developerContainer.classList.add("hidden");
+    }
+
+    document.getElementById("settings-title-trigger").addEventListener("click", () => {
+      developerContainer.classList.toggle("hidden");
+    });
+
+    document.getElementById("btn-settings").addEventListener("click", openSettingsModal);
+    document.getElementById("btn-close-modal").addEventListener("click", closeSettingsModal);
+    settingsModal.addEventListener("click", (e) => {
+      if (e.target === settingsModal) closeSettingsModal();
+    });
+
+    document.getElementById("btn-copy-prompt").addEventListener("click", async () => {
+      const textarea = document.getElementById("ai-prompt-textarea");
+      try {
+        await navigator.clipboard.writeText(textarea.value);
+        copyFeedback.textContent = "コピーしました！";
+      } catch {
+        textarea.select();
+        document.execCommand("copy");
+        copyFeedback.textContent = "コピーしました！";
+      }
+      setTimeout(() => { copyFeedback.textContent = ""; }, 3000);
+    });
+
+    document.getElementById("btn-clear-weak").addEventListener("click", () => {
+      saveWeakIds(new Set());
+      if (!viewDict.classList.contains("hidden")) {
+        renderDictionary();
+      }
+      alert("苦手単語リストをリセットしました。");
+    });
+
+    // Initialize
+    initSetup();
+  </script>
+</body>
+</html>
